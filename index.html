@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora Promos Sándwiches de Miga | Algo Más Autoservicio</title>
+  <meta name="description" content="Calculadora para armar tu promo de sándwiches de miga con pan de miga y fiambres">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --color-rojo: #e53935;
+      --color-naranja: #fb8c00;
+      --color-verde: #2e7d32;
+      --color-fondo: #fffaf0;
+      --color-texto: #1a1a1a;
+      --color-texto-suave: #555;
+      --color-blanco: #ffffff;
+      --color-sombra: rgba(0,0,0,0.08);
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--color-fondo);
+      color: var(--color-texto);
+      line-height: 1.5;
+      min-height: 100vh;
+      padding-bottom: 80px;
+    }
+
+    /* --- Fondo festivo ligero (sin imágenes pesadas) --- */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(255, 140, 0, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(46, 125, 50, 0.06) 0%, transparent 40%);
+      z-index: -1;
+    }
+
+    /* --- Header --- */
+    header {
+      text-align: center;
+      padding: 16px 12px 10px;
+      background: var(--color-blanco);
+      border-bottom: 4px solid var(--color-naranja);
+      box-shadow: 0 2px 8px var(--color-sombra);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      line-height: 1.1;
+    }
+
+    .logo span.orange {
+      color: var(--color-naranja);
+    }
+
+    .logo span.red {
+      color: var(--color-rojo);
+    }
+
+    .subtitulo {
+      font-size: 0.75rem;
+      color: var(--color-texto-suave);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* --- Contenedor principal --- */
+    .container {
+      max-width: 480px;
+      margin: 16px auto;
+      padding: 0 12px;
+    }
+
+    /* --- Tarjetas --- */
+    .card {
+      background: var(--color-blanco);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 4px 12px var(--color-sombra);
+      border: 1px solid rgba(0,0,0,0.04);
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+      color: var(--color-rojo);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* --- Selector de tamaño --- */
+    .tamaño-group {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tamaño-btn {
+      flex: 1;
+      padding: 14px 10px;
+      border: 2px solid var(--color-texto-suave);
+      border-radius: 12px;
+      background: var(--color-blanco);
+      color: var(--color-texto);
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+      line-height: 1.2;
+    }
+
+    .tamaño-btn.active {
+      border-color: var(--color-naranja);
+      background: var(--color-naranja);
+      color: var(--color-blanco);
+    }
+
+    .tamaño-btn .precio {
+      display: block;
+      font-size: 0.8rem;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    /* --- Fiambres --- */
+    .fiambre-lista {
+      margin-bottom: 16px;
+    }
+
+    .fiambre-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .fiambre-item input[type="number"] {
+      flex: 1;
+      padding: 10px 12px;
+      border: 2px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: right;
+      background: var(--color-blanco);
+      max-width: 110px;
+    }
+
+    .fiambre-item input[type="number"]:focus {
+      outline: none;
+      border-color: var(--color-naranja);
+    }
+
+    .fiambre-nombre {
+      font-weight: 700;
+      font-size: 0.95rem;
+      min-width: 120px;
+    }
+
+    .fiambre-precio {
+      font-size: 0.85rem;
+      color: var(--color-rojo);
+      font-weight: 800;
+    }
+
+    .btn-agregar {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 12px;
+      background: var(--color-verde);
+      color: var(--color-blanco);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(46,125,50,0.3);
+      transition: transform 0.1s, box-shadow 0.2s;
+    }
+
+    .btn-agregar:active {
+      transform: scale(0.98);
+      box-shadow: none;
+    }
+
+    .btn-agregar:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .max-info {
+      font-size: 0.8rem;
+      color: var(--color-texto-suave);
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    /* --- Resultado --- */
+    .resultado {
+      background: #fffde7;
+      border: 2px solid var(--color-naranja);
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    .resultado-label {
+      font-size: 0.85rem;
+      color: #8a6d00;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .resultado-total {
+      font-size: 2rem;
+      font-weight: 900;
+      color: #1a1a1a;
+    }
+
+    .resultado-total .moneda {
+      font-size: 1.1rem;
+    }
+
+    .desglose {
+      font-size: 0.85rem;
+      color: var(--color-texto-suave);
+      margin-top: 10px;
+      text-align: left;
+      line-height: 1.6;
+    }
+
+    .desglose-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+    }
+
+    /* --- Botón WhatsApp --- */
+    .whatsapp-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 14px;
+      background: #25d366;
+      color: var(--color-blanco);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(37, 211, 102, 0.35);
+      transition: transform 0.1s, filter 0.2s;
+      margin-bottom: 16px;
+    }
+
+    .whatsapp-btn:active {
+      transform: scale(0.98);
+      filter: brightness(0.95);
+    }
+
+    .whatsapp-btn:disabled {
+      background: #9ccc9c;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .whatsapp-icon {
+      font-size: 1.4rem;
+    }
+
+    /* --- Errores / avisos --- */
+    .aviso {
+      background: #ffebee;
+      border: 1px solid #ffcdd2;
+      color: #b71c1c;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      margin-bottom: 16px;
+      display: none;
+    }
+
+    .aviso.show {
+      display: block;
+    }
+
+    /* --- Footer --- */
+    footer {
+      padding: 20px 12px;
+      text-align: center;
+      background: var(--color-blanco);
+      border-top: 4px solid var(--color-rojo);
+    }
+
+    .footer-tel {
+      display: inline-block;
+      background: #ffeb3b;
+      color: #1a1a1a;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    .footer-direccion {
+      font-size: 0.8rem;
+      color: var(--color-texto-suave);
+      line-height: 1.5;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .footer-direccion strong {
+      color: var(--color-texto);
+    }
+
+    /* --- Utilidades --- */
+    .oculto {
+      display: none !important;
+    }
+
+    @media (min-width: 480px) {
+      .container {
+        max-width: 460px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">ALGO<span class="orange"> </span>MÁS<span class="red"> </span><br><span style="font-weight:400; font-size:0.85rem; color:#333;">AUTOSERVICIO</span></div>
+    <div class="subtitulo">Calculadora de promos - Sándwiches de miga</div>
+  </header>
+
+  <div class="container">
+
+    <!-- Promo fija referencia -->
+    <div class="card">
+      <div class="card-title">Promo 1 (referencia)</div>
+      <div style="font-size:0.9rem; margin-bottom:8px;">
+        Pan x100 + 500g Queso Barra Ilolay + 500g Paleta Premium Lario
+      </div>
+      <div style="font-size:1.4rem; font-weight:900; color:var(--color-rojo);">$25.000</div>
+    </div>
+
+    <!-- Paso 1: Tamaño -->
+    <div class="card">
+      <div class="card-title">1) Elegí tamaño</div>
+      <div class="tamaño-group">
+        <button type="button" class="tamaño-btn active" data-tipo="x50" onclick="seleccionarTamaño('x50', this)">
+          Pan x50<br><span class="precio">$6.900</span>
+        </button>
+        <button type="button" class="tamaño-btn" data-tipo="x100" onclick="seleccionarTamaño('x100', this)">
+          Pan x100<br><span class="precio">$13.800</span>
+        </button>
+      </div>
+      <div class="max-info" id="info-minimo">Mínimo: 500g de fiambre · Máx. 2 fiambres</div>
+    </div>
+
+    <!-- Paso 2: Fiambres -->
+    <div class="card">
+      <div class="card-title">2) Elegí fiambres</div>
+      <div class="max-info">Gramos en múltiplos de 50 (ej: 50, 100, 250, 300)</div>
+
+      <div class="fiambre-lista" id="lista-fiambres">
+        <!-- filas dinámicas -->
+      </div>
+
+      <button type="button" class="btn-agregar" id="btn-agregar" onclick="agregarFiambre()">+ Agregar fiambre</button>
+    </div>
+
+    <!-- Aviso validación -->
+    <div class="aviso" id="aviso-error"></div>
+
+    <!-- Resultado -->
+    <div class="card resultado">
+      <span class="resultado-label">Total estimado</span>
+      <div class="resultado-total">
+        <span class="moneda">$</span><span id="total">0</span>
+      </div>
+      <div class="desglose" id="desglose"></div>
+    </div>
+
+    <!-- WhatsApp -->
+    <button type="button" class="whatsapp-btn" id="btn-whatsapp" onclick="abrirWhatsApp()">
+      <span class="whatsapp-icon">💬</span> Reservar por WhatsApp
+    </button>
+
+  </div>
+
+  <footer>
+    <div class="footer-tel">Pedidos: 261 610 4155</div>
+    <div class="footer-direccion">
+      <strong>ALGO MÁS ALMACÉN</strong> - B° Sgto. Cabral M8 C11<br>
+      Lun a sab: 9 a 13.50 - 17.10 a 21* · Dom: 9.30 a 14.20<br>
+      *miércoles cerrado
+    </div>
+  </footer>
+
+  <script>
+    // --- Datos ---
+    const PRECIOS_PAN = {
+      x50: 6900,
+      x100: 13800
+    };
+
+    const GRAMOS_MINIMO = {
+      x50: 500,
+      x100: 1000
+    };
+
+    const MAX_FIAMBRES = {
+      x50: 2,
+      x100: 3
+    };
+
+    const FIAMBRES = [
+      { nombre: "Queso Barra Ilolay", precio100: 1370 },
+      { nombre: "Paleta Premium Lario", precio100: 870 },
+      { nombre: "Jamón Cocido Lario", precio100: 1250 },
+      { nombre: "Mortadela Calchaquí", precio100: 1140 },
+      { nombre: "Salame Lario", precio100: 1910 },
+      { nombre: "Salchichón Primavera Fox", precio100: 860 },
+      { nombre: "Queso Cardo Fox", precio100: 860 },
+      { nombre: "Jamón Crudo", precio100: 2480 },
+    ];
+
+    // --- Estado ---
+    let tamañoActual = "x100";
+    let fiambresSeleccionados = []; // array de {nombre, gramos, precio100, id}
+
+    // --- Elementos DOM ---
+    const btnX50 = document.querySelector('[data-tipo="x50"]');
+    const btnX100 = document.querySelector('[data-tipo="x100"]');
+    const infoMinimo = document.getElementById("info-minimo");
+    const listaFiambres = document.getElementById("lista-fiambres");
+    const btnAgregar = document.getElementById("btn-agregar");
+    const aviso = document.getElementById("aviso-error");
+    const totalEl = document.getElementById("total");
+    const desgloseEl = document.getElementById("desglose");
+    const btnWhatsapp = document.getElementById("btn-whatsapp");
+
+    // --- Inicialización ---
+    seleccionarTamaño("x100", btnX100);
+
+    // --- Funciones ---
+
+    function seleccionarTamaño(tipo, btn) {
+      tamañoActual = tipo;
+
+      // Actualizar botones visuales
+      btnX50.classList.remove("active");
+      btnX100.classList.remove("active");
+      btn.classList.add("active");
+
+      // Actualizar info mínimo
+      const min = GRAMOS_MINIMO[tipo];
+      const max = MAX_FIAMBRES[tipo];
+      infoMinimo.textContent = `Mínimo: ${min}g de fiambre · Máx. ${max} fiambre${max > 1 ? "s" : ""}`;
+
+      // Si hay más fiambres del permitido, quitar los excedentes (mantener los primeros)
+      while (fiambresSeleccionados.length > max) {
+        fiambresSeleccionados.pop();
+      }
+
+      renderListaFiambres();
+      calcularTotal();
+    }
+
+    function agregarFiambre() {
+      const max = MAX_FIAMBRES[tamañoActual];
+      if (fiambresSeleccionados.length >= max) {
+        mostrarAviso(`Llegaste al máximo de ${max} fiambre${max > 1 ? "s" : ""} para este tamaño.`);
+        return;
+      }
+
+      // Crear fila temporal con un select y input para que elija al instante
+      const fila = document.createElement("div");
+      fila.className = "fiambre-item";
+      fila.style.background = "#fff9c4";
+      fila.style.position = "relative";
+
+      const select = document.createElement("select");
+      select.style.flex = "1";
+      select.style.padding = "10px 12px";
+      select.style.border = "2px solid var(--color-naranja)";
+      select.style.borderRadius = "8px";
+      select.style.fontSize = "0.95rem";
+      select.style.fontWeight = "700";
+      select.style.outline = "none";
+
+      FIAMBRES.forEach(f => {
+        const o = document.createElement("option");
+        o.value = f.nombre;
+        o.textContent = f.nombre;
+        select.appendChild(o);
+      });
+
+      const inputGramos = document.createElement("input");
+      inputGramos.type = "number";
+      inputGramos.min = "50";
+      inputGramos.step = "50";
+      inputGramos.placeholder = "g";
+      inputGramos.style.padding = "10px 8px";
+      inputGramos.style.border = "2px solid #ddd";
+      inputGramos.style.borderRadius = "8px";
+      inputGramos.style.fontSize = "1rem";
+      inputGramos.style.fontWeight = "700";
+      inputGramos.style.textAlign = "right";
+      inputGramos.style.background = "#fff";
+      inputGramos.style.maxWidth = "90px";
+
+      const btnGuardar = document.createElement("button");
+      btnGuardar.textContent = "✓";
+      btnGuardar.style.padding = "10px 14px";
+      btnGuardar.style.border = "none";
+      btnGuardar.style.borderRadius = "8px";
+      btnGuardar.style.background = "var(--color-verde)";
+      btnGuardar.style.color = "#fff";
+      btnGuardar.style.fontWeight = "900";
+      btnGuardar.style.cursor = "pointer";
+
+      const btnCancelar = document.createElement("button");
+      btnCancelar.textContent = "✕";
+      btnCancelar.style.padding = "10px 10px";
+      btnCancelar.style.border = "none";
+      btnCancelar.style.borderRadius = "8px";
+      btnCancelar.style.background = "#b71c1c";
+      btnCancelar.style.color = "#fff";
+      btnCancelar.style.fontWeight = "900";
+      btnCancelar.style.cursor = "pointer";
+      btnCancelar.style.marginLeft = "6px";
+
+      btnGuardar.onclick = () => {
+        const nombre = select.value;
+        const gramos = parseInt(inputGramos.value, 10);
+
+        if (!gramos || gramos < 50 || gramos % 50 !== 0) {
+          mostrarAviso("Ingresá una cantidad válida en múltiplos de 50g.");
+          return;
+        }
+
+        const f = FIAMBRES.find(x => x.nombre === nombre);
+        fiambresSeleccionados.push({
+          id: Date.now() + Math.random(),
+          nombre: f.nombre,
+          gramos: gramos,
+          precio100: f.precio100
+        });
+
+        fila.remove();
+        renderListaFiambres();
+        calcularTotal();
+        ocultarAviso();
+      };
+
+      btnCancelar.onclick = () => fila.remove();
+
+      fila.appendChild(select);
+      fila.appendChild(inputGramos);
+      fila.appendChild(btnGuardar);
+      fila.appendChild(btnCancelar);
+
+      // Insertar al inicio de la lista (antes del botón agregar se maneja por CSS order, lo ponemos como último hijo del contenedor card)
+      // Lo agregamos al contenedor del card de fiambres
+      const cardFiambres = document.querySelector('.card:nth-of-type(3)');
+      cardFiambres.insertBefore(fila, btnAgregar);
+      select.focus();
+    }
+
+    function renderListaFiambres() {
+      listaFiambres.innerHTML = "";
+
+      fiambresSeleccionados.forEach((f, index) => {
+        const subtotal = (f.precio100 * f.gramos) / 100;
+
+        const div = document.createElement("div");
+        div.className = "fiambre-item";
+
+        const nombreSpan = document.createElement("span");
+        nombreSpan.className = "fiambre-nombre";
+        nombreSpan.textContent = f.nombre;
+
+        const input = document.createElement("input");
+        input.type = "number";
+        input.min = "50";
+        input.step = "50";
+        input.value = f.gramos;
+        input.title = "Gramos (múltiplo de 50)";
+        input.onchange = (e) => {
+          let val = parseInt(e.target.value, 10);
+          if (!val || val < 50 || val % 50 !== 0) {
+            mostrarAviso("Los gramos deben ser múltiplo de 50.");
+            e.target.value = f.gramos;
+            return;
+          }
+          f.gramos = val;
+          calcularTotal();
+        };
+
+        const precioSpan = document.createElement("span");
+        precioSpan.className = "fiambre-precio";
+        precioSpan.textContent = formatPrice(subtotal);
+
+        const btnQuitar = document.createElement("button");
+        btnQuitar.textContent = "✕";
+        btnQuitar.style.background = "none";
+        btnQuitar.style.border = "none";
+        btnQuitar.style.color = "#b71c1c";
+        btnQuitar.style.fontSize = "1.2rem";
+        btnQuitar.style.fontWeight = "900";
+        btnQuitar.style.cursor = "pointer";
+        btnQuitar.style.padding = "0 6px";
+        btnQuitar.onclick = () => {
+          fiambresSeleccionados.splice(index, 1);
+          renderListaFiambres();
+          calcularTotal();
+          ocultarAviso();
+        };
+
+        div.appendChild(nombreSpan);
+        div.appendChild(input);
+        div.appendChild(precioSpan);
+        div.appendChild(btnQuitar);
+        listaFiambres.appendChild(div);
+      });
+    }
+
+    function calcularTotal() {
+      const precioPan = PRECIOS_PAN[tamañoActual];
+      const totalFiambres = fiambresSeleccionados.reduce((acc, f) => acc + (f.precio100 * f.gramos) / 100, 0);
+      const total = precioPan + totalFiambres;
+
+      totalEl.textContent = formatPrice(Math.round(total));
+
+      // Desglose
+      const panLabel = tamañoActual === "x50" ? "Pan x50" : "Pan x100";
+      let html = `<div class="desglose-item"><span>${panLabel}</span><span>${formatPrice(precioPan)}</span></div>`;
+
+      fiambresSeleccionados.forEach(f => {
+        const subtotal = (f.precio100 * f.gramos) / 100;
+        const unidades100 = f.gramos / 100;
+        html += `
+          <div class="desglose-item">
+            <span>${f.nombre} ${f.gramos}g</span>
+            <span>${formatPrice(Math.round(subtotal))}</span>
+          </div>
+        `;
+      });
+
+      html += `<div class="desglose-item" style="border-top:1px solid #ddd; padding-top:6px; margin-top:6px; font-weight:800;">
+        <span>Total</span><span>${formatPrice(Math.round(total))}</span>
+      </div>`;
+
+      desgloseEl.innerHTML = html;
+
+      // Validar mínimos para habilitar WhatsApp
+      const gramosTotales = fiambresSeleccionados.reduce((acc, f) => acc + f.gramos, 0);
+      const min = GRAMOS_MINIMO[tamañoActual];
+
+      btnWhatsapp.disabled = gramosTotales < min;
+      if (gramosTotales > 0 && gramosTotales < min) {
+        btnWhatsapp.style.opacity = "0.6";
+      } else {
+        btnWhatsapp.style.opacity = "1";
+      }
+    }
+
+    function formatPrice(num) {
+      return Math.round(num).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+
+    function mostrarAviso(msg) {
+      aviso.textContent = msg;
+      aviso.classList.add("show");
+    }
+
+    function ocultarAviso() {
+      aviso.classList.remove("show");
+    }
+
+    function abrirWhatsApp() {
+      const telefono = "2616104155";
+      const precioPan = PRECIOS_PAN[tamañoActual];
+      const panLabel = tamañoActual === "x50" ? "Pan x50" : "Pan x100";
+
+      let mensaje = `Hola algo mas, quiero reservar esta promo: ${panLabel}`;
+
+      fiambresSeleccionados.forEach(f => {
+        mensaje += `, ${f.nombre} ${f.gramos}g`;
+      });
+
+      const total = precioPan + fiambresSeleccionados.reduce((acc, f) => acc + (f.precio100 * f.gramos) / 100, 0);
+      mensaje += `. Total: $${formatPrice(Math.round(total))}`;
+
+      const url = `https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`;
+      window.open(url, "_blank");
+    }
+
+    // Ejemplo rápido (opcional: se puede llamar desde consola)
+    window.cargarEjemplo = function() {
+      tamañoActual = "x100";
+      btnX50.classList.remove("active");
+      btnX100.classList.add("active");
+      infoMinimo.textContent = "Mínimo: 1000g de fiambre · Máx. 3 fiambres";
+      fiambresSeleccionados = [
+        { id: 1, nombre: "Queso Barra Ilolay", gramos: 300, precio100: 1370 },
+        { id: 2, nombre: "Salame Lario", gramos: 300, precio100: 1910 },
+        { id: 3, nombre: "Mortadela Calchaquí", gramos: 400, precio100: 1140 },
+      ];
+      renderListaFiambres();
+      calcularTotal();
+    };
+
+  </script>
+</body>
+</html>
